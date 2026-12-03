@@ -159,12 +159,26 @@ def push_github_secrets(cfg):
 
 def check(cfg):
     """Einmal prüfen, mit letztem Stand aus state.json vergleichen, ggf. melden."""
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+
+    # Nur Token gesetzt? Chat-ID aus der ersten Nachricht an den Bot holen und merken.
+    if cfg["telegram_token"] and not cfg["chat_id"]:
+        cfg["chat_id"] = state.get("chat_id", "")
+        if not cfg["chat_id"]:
+            try:
+                for u in tg(cfg["telegram_token"], "getUpdates").get("result", []):
+                    chat = (u.get("message") or {}).get("chat")
+                    if chat:
+                        cfg["chat_id"] = state["chat_id"] = str(chat["id"])
+                        break
+            except Exception as e:
+                log(f"Telegram getUpdates fehlgeschlagen: {e}")
+
     if not (cfg["telegram_token"] and cfg["chat_id"]):
         sizes = fetch_sizes(cfg["sku"])  # Abruf trotzdem testen
         log("Abruf OK: " + " ".join(k for k, v in sizes.items() if v))
-        log("TELEGRAM_TOKEN / TELEGRAM_CHAT_ID fehlen noch (python speedcat_bot.py --setup).")
+        log("Telegram noch nicht verbunden: TELEGRAM_TOKEN-Secret setzen und dem Bot schreiben.")
         return
-    state =json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
     last = state.get("sizes", {})
     url = product_url(cfg["sku"])
     watch = cfg["sizes"]
