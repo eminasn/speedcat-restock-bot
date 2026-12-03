@@ -160,8 +160,10 @@ def push_github_secrets(cfg):
 def check(cfg):
     """Einmal prüfen, mit letztem Stand aus state.json vergleichen, ggf. melden."""
     if not (cfg["telegram_token"] and cfg["chat_id"]):
-        sys.exit("TELEGRAM_TOKEN / TELEGRAM_CHAT_ID fehlen (GitHub-Secrets setzen).")
-    state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+        sizes = fetch_sizes(cfg["sku"])  # Abruf trotzdem testen
+        log("Abruf OK: " + " ".join(k for k, v in sizes.items() if v))
+        sys.exit("TELEGRAM_TOKEN / TELEGRAM_CHAT_ID fehlen (python speedcat_bot.py --setup).")
+    state =json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
     last = state.get("sizes", {})
     url = product_url(cfg["sku"])
     watch = cfg["sizes"]
