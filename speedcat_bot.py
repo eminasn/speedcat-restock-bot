@@ -162,7 +162,8 @@ def check(cfg):
     if not (cfg["telegram_token"] and cfg["chat_id"]):
         sizes = fetch_sizes(cfg["sku"])  # Abruf trotzdem testen
         log("Abruf OK: " + " ".join(k for k, v in sizes.items() if v))
-        sys.exit("TELEGRAM_TOKEN / TELEGRAM_CHAT_ID fehlen (python speedcat_bot.py --setup).")
+        log("TELEGRAM_TOKEN / TELEGRAM_CHAT_ID fehlen noch (python speedcat_bot.py --setup).")
+        return
     state =json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
     last = state.get("sizes", {})
     url = product_url(cfg["sku"])
