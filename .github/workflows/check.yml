@@ -2,7 +2,7 @@ name: Speedcat Restock-Check
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # alle 5 Min (GitHub verzögert manchmal ein paar Minuten)
+    - cron: "3/5 * * * *"   # alle 5 Min, versetzt (volle 5er-Minuten sind bei GitHub überlastet)
   workflow_dispatch:
 
 permissions:
